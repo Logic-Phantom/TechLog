@@ -172,13 +172,15 @@ def build_prompt(today, readme, picked, refill):
 
 STARTED = time.monotonic()
 BUDGET = int(os.environ.get('GEMINI_BUDGET_SEC', 35 * 60))  # 전체 재시도 시간 상한 (워크플로우 단계 타임아웃보다 짧게)
+CALL_TIMEOUT = 240  # 응답 1회를 기다리는 시간(초). 넘으면 같은 모델을 다시 부르지 않고 다음 모델로
 ROUND_WAITS = [0, 120, 300]  # 모델 목록 전체가 실패하면 이만큼 쉬고 처음부터 다시 (503 "high demand"는 수 분 뒤 풀리는 경우가 많음)
 
 
 def call_gemini(prompt, schema=None, prefer=None, parse=None, rounds=len(ROUND_WAITS)):
     """(응답 텍스트 또는 parse 결과, 사용한 모델) 반환. schema가 있으면 JSON 모드.
 
-    - 5xx·연결 끊김·타임아웃: 같은 모델로 1회 더, 그래도 실패하면 다음 모델
+    - 5xx·연결 끊김: 같은 모델로 1회 더, 그래도 실패하면 다음 모델
+    - 응답 시간 초과(CALL_TIMEOUT): 바로 다음 모델
     - 404(모델 없음)·429(한도)·기타 4xx: 그 모델은 이번 실행에서 제외
     - 응답이 잘렸거나(finishReason != STOP) parse가 실패하면 다음 모델
     - 목록을 다 돌아도 실패하면 ROUND_WAITS만큼 쉬고 다시 (BUDGET 내에서)
@@ -212,7 +214,7 @@ def call_gemini(prompt, schema=None, prefer=None, parse=None, rounds=len(ROUND_W
                 req = urllib.request.Request(url, data=body, method='POST', headers={
                     'Content-Type': 'application/json', 'x-goog-api-key': key})
                 try:
-                    with urllib.request.urlopen(req, timeout=600) as r:
+                    with urllib.request.urlopen(req, timeout=CALL_TIMEOUT) as r:
                         data = json.load(r)
                 except urllib.error.HTTPError as e:
                     msg = e.read().decode(errors='replace')[:300]
@@ -227,7 +229,8 @@ def call_gemini(prompt, schema=None, prefer=None, parse=None, rounds=len(ROUND_W
                 except (OSError, http.client.HTTPException, ValueError) as e:
                     # URLError·RemoteDisconnected·ConnectionReset·TimeoutError·응답 JSON 깨짐
                     print(f'[{model}] 네트워크 오류: {type(e).__name__}: {e}', flush=True)
-                    if attempt == 0:
+                    slow = 'timed out' in str(e)  # 느린 모델에 시간을 두 번 쓰지 않는다
+                    if attempt == 0 and not slow:
                         time.sleep(30)
                         continue
                     break
