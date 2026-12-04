@@ -312,10 +312,10 @@ comments: true
 | 데이터·협업 | 로컬 퍼스트 & CRDT |
 | 데이터·브라우저 | Origin Private File System, SQLite in the Browser (WASM), Broadcast Channel API와 Multi-Tab Communication, Web Locks API와 다중 탭 동시성 제어 |
 | 하네스 | 하네스 개념과 LLM 제어 레이어 아키텍처 |
+| 에이전트 | AI 에이전트와 챗봇의 차이 |
 
 **아직 비어 있는 후보** (위에서부터 하나씩 사용)
 
-- [에이전트] AI 에이전트와 챗봇의 차이
 - [MCP] MCP 서버 직접 만들어 보기
 - [AI 기초] 토큰과 컨텍스트 윈도우: AI가 앞말을 잊는 이유
 - [하네스] 에이전트를 컨테이너에 가두는 이유: 샌드박스 설계
