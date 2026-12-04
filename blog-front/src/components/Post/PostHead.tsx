@@ -3,60 +3,34 @@ import styled from '@emotion/styled'
 import { GatsbyImage, IGatsbyImageData } from 'gatsby-plugin-image'
 import PostHeadInfo, { PostHeadInfoProps } from 'components/Post/PostHeadInfo'
 
-type GatsbyImgProps = {
-  image: IGatsbyImageData
-  alt: string
-  className?: string
+type PostHeadProps = PostHeadInfoProps & {
+  thumbnail?: IGatsbyImageData
 }
 
-type PostHeadProps = PostHeadInfoProps & {
-    thumbnail?: IGatsbyImageData
-  }
-
-const PostHeadWrapper = styled.div`
-  position: relative;
+const Picture = styled.div`
   width: 100%;
-  height: 400px;
+  max-width: 1000px;
+  margin: 44px auto 0;
+  padding: 0 20px;
 
-  @media (max-width: 768px) {
-    height: 300px;
+  .gatsby-image-wrapper {
+    display: block;
+    max-height: 560px;
+    background: var(--wash);
   }
 `
 
-const BackgroundImage = styled((props: GatsbyImgProps) => (
-    <GatsbyImage {...props} style={{ position: 'absolute' }} />
-  ))`
-    z-index: -1;
-    width: 100%;
-    height: 400px;
-    object-fit: cover;
-    filter: brightness(0.25);
-  
-    @media (max-width: 768px) {
-      height: 300px;
-    }
-  `
-
-const PostHead: FunctionComponent<PostHeadProps> = function ({
-    title,
-    date,
-    categories,
-    thumbnail,
-    path,
-    views,
-  }) {
-    return (
-      <PostHeadWrapper>
-        {thumbnail && <BackgroundImage image={thumbnail} alt="thumbnail" />}
-        <PostHeadInfo
-          title={title}
-          date={date}
-          categories={categories}
-          path={path}
-          views={views}
-        />
-      </PostHeadWrapper>
-    )
-  }
+const PostHead: FunctionComponent<PostHeadProps> = function ({ thumbnail, ...info }) {
+  return (
+    <>
+      <PostHeadInfo {...info} />
+      {thumbnail && (
+        <Picture>
+          <GatsbyImage image={thumbnail} alt="" objectFit="cover" loading="eager" />
+        </Picture>
+      )}
+    </>
+  )
+}
 
 export default PostHead

@@ -3,6 +3,7 @@ import styled from '@emotion/styled'
 
 interface PostContentProps {
   html: string
+  title: string
 }
 
 const MarkdownRenderer = styled.div`
@@ -15,82 +16,133 @@ const MarkdownRenderer = styled.div`
   padding-left: 20px;
   padding-right: 20px;
   margin: 0 auto;
-  padding-top: 200px;
+  padding-top: 56px;
 
-  // Markdown Style
-  line-height: 1.8;
-  font-size: 16px;
-  font-weight: 400;
+  line-height: 1.85;
+  font-size: 17px;
 
-  // Apply Padding Attribute to All Elements
   p {
-    padding: 3px 0;
+    padding: 5px 0;
   }
 
-  // Adjust Heading Element Style
   h1,
   h2,
   h3 {
+    margin-bottom: 20px;
     font-weight: 800;
-    margin-bottom: 30px;
+    line-height: 1.35;
+    letter-spacing: -0.035em;
   }
 
   * + h1,
-  * + h2,
-  * + h3 {
-    margin-top: 80px;
+  * + h2 {
+    margin-top: 64px;
   }
 
   hr + h1,
-  hr + h2,
-  hr + h3 {
-    margin-top: 0;
+  hr + h2 {
+    margin-top: 28px;
+  }
+
+  * + h3 {
+    margin-top: 44px;
   }
 
   h1 {
-    font-size: 30px;
+    font-size: 32px;
   }
 
   h2 {
-    font-size: 25px;
+    font-size: 28px;
   }
 
   h3 {
-    font-size: 20px;
+    font-size: 21px;
   }
 
-  // Adjust Quotation Element Style
+  h4 {
+    margin: 28px 0 8px;
+    font-size: 18px;
+  }
+
   blockquote {
-    margin: 30px 0;
-    padding: 5px 15px;
-    border-left: 2px solid #000000;
-    font-weight: 800;
+    margin: 28px 0;
+    padding: 18px 22px;
+    background: var(--wash);
+    font-weight: 500;
   }
 
-  // Adjust List Element Style
   ol,
   ul {
-    margin-left: 20px;
-    padding: 30px 0;
+    margin-left: 22px;
+    padding: 12px 0;
   }
 
-  // Adjust Horizontal Rule style
+  li > ol,
+  li > ul {
+    padding: 4px 0;
+  }
+
+  li + li {
+    margin-top: 5px;
+  }
+
+  /* 구분선은 다음 큰 제목의 여백이 대신한다 */
   hr {
-    border: 1px solid #000000;
-    margin: 100px 0;
+    height: 0;
+    margin: 24px 0;
+    border: 0;
   }
 
-  // Adjust Link Element Style
   a {
-    color: #4263eb;
+    color: var(--blue);
     text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    margin: 24px 0;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  th,
+  td {
+    min-width: 110px;
+    padding: 11px 14px 11px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    border-bottom: 2px solid var(--ink);
+    font-weight: 700;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  :not(pre) > code[class*='language-'] {
+    padding: 2px 6px;
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 0.88em;
+    white-space: normal;
   }
 
   // Adjust Code Style
   pre[class*='language-'] {
     margin: 30px 0;
-    padding: 15px;
-    font-size: 15px;
+    padding: 20px;
+    border-radius: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
 
     ::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, 0.5);
@@ -106,9 +158,9 @@ const MarkdownRenderer = styled.div`
   // Markdown Responsive Design
   @media (max-width: 768px) {
     width: 100%;
-    padding: 140px 20px 0 20px;
-    line-height: 1.6;
-    font-size: 14px;
+    padding: 36px 20px 0 20px;
+    line-height: 1.75;
+    font-size: 16px;
 
     h1 {
       font-size: 23px;
@@ -125,15 +177,24 @@ const MarkdownRenderer = styled.div`
     img {
       width: 100%;
     }
-
-    hr {
-      margin: 50px 0;
-    }
   }
 `
 
-const PostContent: FunctionComponent<PostContentProps> = function ({ html }) {
-  return <MarkdownRenderer dangerouslySetInnerHTML={{ __html: html }} />
+// 본문 첫 제목이 글 제목과 같으면 화면 위쪽 제목과 겹치므로 뺀다. 다르면 그대로 둔다
+const plain = (text: string) =>
+  text
+    .replace(/<[^>]+>/g, '')
+    .replace(/&[^;\s]+;/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+const dropSameHeading = (html: string, title: string) => {
+  const match = html.match(/^\s*<h1[^>]*>([\s\S]*?)<\/h1>/)
+  return match && plain(match[1]) === plain(title) ? html.slice(match[0].length) : html
+}
+
+const PostContent: FunctionComponent<PostContentProps> = function ({ html, title }) {
+  return (
+    <MarkdownRenderer dangerouslySetInnerHTML={{ __html: dropSameHeading(html, title) }} />
+  )
 }
 
 export default PostContent

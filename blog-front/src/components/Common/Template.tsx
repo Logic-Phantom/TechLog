@@ -1,6 +1,7 @@
 import React, { FunctionComponent, ReactNode } from 'react'
 import styled from '@emotion/styled'
 import GlobalStyle from 'components/Common/GlobalStyle'
+import Header from 'components/Common/Header'
 import Footer from 'components/Common/Footer'
 import { Helmet } from 'react-helmet'
 import { graphql, useStaticQuery } from 'gatsby'
@@ -29,7 +30,7 @@ type SiteMetadataQuery = {
 const Container = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
 `
 
 // 상대 경로(/static/...)를 og:image 등에서 쓸 수 있는 절대 URL로 바꾼다
@@ -99,6 +100,7 @@ const Template: FunctionComponent<TemplateProps> = function ({
       </Helmet>
 
       <GlobalStyle />
+      <Header />
       {children}
       <Footer />
     </Container>

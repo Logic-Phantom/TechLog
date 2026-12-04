@@ -15,9 +15,10 @@ type UtterancesAttributesType = {
 };
 
 const UtterancesWrapper = styled.div`
-  @media (max-width: 768px) {
-    padding: 0 20px;
-  }
+  width: 100%;
+  max-width: 808px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
 `
 
 const CommentWidget: FunctionComponent = function () {

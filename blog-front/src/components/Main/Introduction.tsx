@@ -7,153 +7,102 @@ type IntroductionProps = {
   profileImage: IGatsbyImageData
 }
 
-const Introduction: FunctionComponent<IntroductionProps> = ({ profileImage }) => {
-  return (
-    <Background>
-      <Wrapper>
-        <Left>
-          <StyledProfileImage profileImage={profileImage} />
-        </Left>
-        <Right>
-          <SubTitle>안녕하세요,</SubTitle>
-          <Title>Forest_LIM🌿</Title>
-          <Description>
-            끊임없이 배우고, 성장하며<br />
-            사용자에게 더 나은 경험을 선물하는 개발자입니다.
-          </Description>
-          <PWASection>
-            <PWATitle>📱블로그 앱처럼 사용하기</PWATitle>
-            <PWADescription>
-              이 블로그는 PWA를 지원합니다. 모바일에서 홈 화면에 추가하여<br />
-              네이티브 앱처럼 사용할 수 있습니다.
-            </PWADescription>
-            <PWAInstructions>
-              <InstructionItem>1. 모바일 브라우저에서 블로그 접속</InstructionItem>
-              <InstructionItem>2. 브라우저 메뉴에서 "홈 화면에 추가" 선택</InstructionItem>
-              <InstructionItem>3. 앱 아이콘을 통해 언제든지 블로그 접속 가능</InstructionItem>
-            </PWAInstructions>
-          </PWASection>
-        </Right>
-      </Wrapper>
-    </Background>
-  )
-}
-
-export default Introduction
-
-// 🎨 Styled Components
-
-const Background = styled.div`
+const Wrapper = styled.section`
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 40px;
   width: 100%;
-  background: linear-gradient(60deg,rgb(66, 105, 78) 0%,rgb(73, 110, 93) 100%);
-  color: #ffffff;
-  padding: 60px 20px;
-`
-
-const Wrapper = styled.div`
-  display: flex;
-  align-items: center;
-  max-width: 960px;
+  max-width: var(--wrap);
   margin: 0 auto;
+  padding: 48px var(--gutter) 64px;
 
   @media (max-width: 768px) {
-    flex-direction: column;
-    text-align: center;
+    grid-template-columns: 1fr;
+    padding: 24px var(--gutter) 40px;
   }
 `
 
-const Left = styled.div`
-  flex-shrink: 0;
-  margin-right: 40px;
+const Headline = styled.h1`
+  font-size: clamp(42px, 8vw, 112px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+
+  span {
+    display: block;
+  }
+
+  span + span {
+    margin-left: 1.1em;
+  }
+
+  mark {
+    background: linear-gradient(transparent 56%, var(--marker) 56%, var(--marker) 92%, transparent 92%);
+    color: inherit;
+  }
 
   @media (max-width: 768px) {
-    margin-right: 0;
-    margin-bottom: 20px;
+    span + span {
+      margin-left: 0.5em;
+    }
   }
 `
 
-const StyledProfileImage = styled(ProfileImage)`
-  border-radius: 50%;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-  width: 160px;
-  height: 160px;
-  overflow: hidden;
-`
-
-const Right = styled.div`
-  flex: 1;
-`
-
-const SubTitle = styled.div`
+const Lead = styled.p`
+  max-width: 30em;
+  margin-top: 30px;
+  margin-left: 9px;
   font-size: 18px;
-  color: #ccc;
-  margin-bottom: 8px;
+  line-height: 1.7;
+  color: var(--soft);
 
   @media (max-width: 768px) {
+    margin: 20px 0 0;
     font-size: 16px;
   }
 `
 
-const Title = styled.div`
-  font-size: 32px;
-  font-weight: bold;
-  margin-bottom: 16px;
+const Photo = styled.figure`
+  align-self: end;
+  width: 176px;
+  padding: 10px 10px 6px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 14px 30px -14px rgba(0, 0, 0, 0.35);
+  transform: rotate(5deg) translateY(16px);
 
-  @media (max-width: 768px) {
-    font-size: 24px;
-  }
-`
-
-const Description = styled.div`
-  font-size: 16px;
-  line-height: 1.6;
-  color: #eee;
-  margin-bottom: 24px;
-
-  strong {
-    color: #ffffff;
+  figcaption {
+    padding-top: 4px;
+    font-family: var(--pen);
+    font-size: 23px;
+    text-align: center;
   }
 
   @media (max-width: 768px) {
-    font-size: 14px;
+    display: none;
   }
 `
 
-const PWASection = styled.div`
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 20px;
-`
+const Introduction: FunctionComponent<IntroductionProps> = ({ profileImage }) => {
+  return (
+    <Wrapper>
+      <div>
+        <Headline>
+          <span>AI, 매일 하나씩</span>
+          <span>
+            <mark>뜯어봅니다.</mark>
+          </span>
+        </Headline>
+        <Lead>
+          에이전트, MCP, 하네스. 들어는 봤는데 설명하려면 막히는 말들을 하루 한 편, 쉬운 말로
+          풀어 둡니다.
+        </Lead>
+      </div>
+      <Photo>
+        <ProfileImage profileImage={profileImage} />
+        <figcaption>여기 주인장</figcaption>
+      </Photo>
+    </Wrapper>
+  )
+}
 
-const PWATitle = styled.div`
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 12px;
-  color: #ffffff;
-`
-
-const PWADescription = styled.div`
-  font-size: 14px;
-  line-height: 1.6;
-  color: #eee;
-  margin-bottom: 16px;
-`
-
-const PWAInstructions = styled.div`
-  font-size: 14px;
-  color: #eee;
-`
-
-const InstructionItem = styled.div`
-  margin-bottom: 8px;
-  padding-left: 16px;
-  position: relative;
-
-  &:before {
-    content: "•";
-    position: absolute;
-    left: 0;
-    color: #ffffff;
-  }
-`
+export default Introduction

@@ -1,67 +1,37 @@
-import { MutableRefObject, useState, useEffect, useRef, useMemo } from 'react'
+import { RefObject, useEffect, useRef, useState } from 'react'
 import { PostListItemType } from 'types/PostItem.types'
 
 export type useInfiniteScrollType = {
-  containerRef: MutableRefObject<HTMLDivElement | null>
+  sentinelRef: RefObject<HTMLDivElement>
   postList: PostListItemType[]
 }
 
 const NUMBER_OF_ITEMS_PER_PAGE = 10
 
+// 목록 맨 아래의 빈 요소(sentinel)가 화면에 가까워지면 다음 10편을 붙인다
 const useInfiniteScroll = function (
-  selectedCategory: string,
   posts: PostListItemType[],
+  resetKey: string,
 ): useInfiniteScrollType {
-  const containerRef: MutableRefObject<HTMLDivElement | null> =
-    useRef<HTMLDivElement>(null)
-  const observer: MutableRefObject<IntersectionObserver | null> =
-    useRef<IntersectionObserver>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState<number>(1)
+  const hasMore = count * NUMBER_OF_ITEMS_PER_PAGE < posts.length
 
-  const postListByCategory = useMemo<PostListItemType[]>(
-    () =>
-      posts.filter(
-        ({
-          node: {
-            frontmatter: { categories },
-          },
-        }: PostListItemType) =>
-          selectedCategory !== 'All'
-            ? categories.includes(selectedCategory)
-            : true,
-      ),
-    [selectedCategory],
-  )
+  useEffect(() => setCount(1), [resetKey])
 
   useEffect(() => {
-    observer.current = new IntersectionObserver((entries, observer) => {
-      if (!entries[0].isIntersecting) return
-
-      setCount(value => value + 1)
-      observer.unobserve(entries[0].target)
-    })
-  }, [])
-
-  useEffect(() => setCount(1), [selectedCategory])
-
-  useEffect(() => {
-    if (
-      NUMBER_OF_ITEMS_PER_PAGE * count >= postListByCategory.length ||
-      containerRef.current === null ||
-      containerRef.current.children.length === 0 ||
-      observer.current === null
+    if (!hasMore || sentinelRef.current === null) return undefined
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting) setCount(value => value + 1)
+      },
+      { rootMargin: '500px 0px' },
     )
-      return
+    observer.observe(sentinelRef.current)
+    return () => observer.disconnect()
+  }, [count, hasMore, resetKey])
 
-    observer.current.observe(
-      containerRef.current.children[containerRef.current.children.length - 1],
-    )
-  }, [count, selectedCategory])
-
-  return {
-    containerRef,
-    postList: postListByCategory.slice(0, count * NUMBER_OF_ITEMS_PER_PAGE),
-  }
+  return { sentinelRef, postList: posts.slice(0, count * NUMBER_OF_ITEMS_PER_PAGE) }
 }
 
 export default useInfiniteScroll

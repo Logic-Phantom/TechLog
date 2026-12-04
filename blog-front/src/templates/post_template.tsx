@@ -140,13 +140,14 @@ type PostTemplateProps = {
       >
         <PostHead
           title={title}
+          summary={summary}
           date={date}
           categories={categories}
           thumbnail={gatsbyImageData}
           path={slug}
           views={views}
         />
-        <PostContent html={html} />
+        <PostContent html={html} title={title} />
         <PostShare title={title} url={canonicalUrl} slug={slug} />
         <RelatedPosts posts={relatedPosts} currentSlug={slug} />
         <CommentWidget />
@@ -205,7 +206,7 @@ export const queryMarkdownDataBySlug = graphql`
             categories
             thumbnail {
               childImageSharp {
-                gatsbyImageData(width: 768, height: 400)
+                gatsbyImageData(width: 900)
               }
             }
           }

@@ -12,12 +12,7 @@ const Counter = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: 12px;
   font-variant-numeric: tabular-nums;
-
-  @media (max-width: 768px) {
-    margin-left: 8px;
-  }
 `
 
 // 실제 집계값이 있을 때만 표시. 기능이 꺼졌거나 데이터가 없으면 아무것도 그리지 않는다
@@ -51,8 +46,7 @@ const ViewCounter: FunctionComponent<ViewCounterProps> = function ({
       aria-label={`조회수 ${formatted}회`}
       title={live ? 'GoatCounter 방문 수 (최대 몇 시간 지연)' : '마지막 배포 시점 집계'}
     >
-      <span aria-hidden="true">👁</span>
-      <span aria-hidden="true">조회수 {formatted}</span>
+      <span aria-hidden="true">{formatted}번 읽음</span>
     </Counter>
   )
 }

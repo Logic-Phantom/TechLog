@@ -5,6 +5,7 @@ import Template from 'components/Common/Template'
 import PopularPosts from 'components/Main/PopularPosts'
 import ScrollToTop from 'components/Common/ScrollToTop'
 import { PostListItemType } from 'types/PostItem.types'
+import { displayTitle } from 'utils/display'
 import { buildViewsBySlug, rankByViews, SiteStatsType, toKst } from 'utils/stats'
 
 type StatsPageProps = {
@@ -18,33 +19,15 @@ type StatsPageProps = {
 
 const Header = styled.div`
   width: 100%;
-  background: linear-gradient(60deg, rgb(66, 105, 78) 0%, rgb(73, 110, 93) 100%);
-  color: #ffffff;
-  padding: 50px 20px;
-`
-
-const HeaderInner = styled.div`
-  max-width: 960px;
+  max-width: 1000px;
   margin: 0 auto;
-`
-
-const HomeLink = styled(Link)`
-  font-size: 15px;
-  opacity: 0.85;
-
-  &:hover {
-    text-decoration: underline;
-  }
+  padding: 40px 20px 0;
 `
 
 const PageTitle = styled.h1`
-  margin-top: 16px;
-  font-size: 32px;
+  font-size: clamp(38px, 6vw, 68px);
   font-weight: 800;
-
-  @media (max-width: 768px) {
-    font-size: 24px;
-  }
+  letter-spacing: -0.05em;
 `
 
 const Content = styled.main`
@@ -64,10 +47,6 @@ const Content = styled.main`
 
 const Block = styled.section`
   margin-top: 40px;
-
-  @media (max-width: 960px) {
-    padding: 0 20px;
-  }
 `
 
 const SubHeading = styled.h2`
@@ -82,9 +61,8 @@ const Summary = styled.dl`
   gap: 16px;
 
   div {
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.12);
+    padding: 14px 0;
+    border-top: 2px solid var(--ink);
   }
 
   dt {
@@ -102,8 +80,7 @@ const Summary = styled.dl`
 
 const Notice = styled.p`
   padding: 20px;
-  border-radius: 10px;
-  background: rgba(66, 105, 78, 0.08);
+  background: var(--sky);
   line-height: 1.7;
 `
 
@@ -164,10 +141,7 @@ const StatsPage: FunctionComponent<StatsPageProps> = function ({
       url="/stats/"
     >
       <Header>
-        <HeaderInner>
-          <HomeLink to="/">← 메인으로</HomeLink>
-          <PageTitle>📊 블로그 통계</PageTitle>
-        </HeaderInner>
+        <PageTitle>얼마나 읽혔을까</PageTitle>
       </Header>
 
       <Content>
@@ -206,7 +180,9 @@ const StatsPage: FunctionComponent<StatsPageProps> = function ({
               </Note>
             </Block>
 
-            <PopularPosts items={ranked.slice(0, 5)} />
+            <Block>
+              <PopularPosts items={ranked.slice(0, 5)} />
+            </Block>
 
             <Block aria-labelledby="stats-all">
               <SubHeading id="stats-all">게시글별 누적 조회수</SubHeading>
@@ -226,7 +202,7 @@ const StatsPage: FunctionComponent<StatsPageProps> = function ({
                       <tr key={node.id}>
                         <td>{index + 1}</td>
                         <td>
-                          <Link to={node.fields.slug}>{node.frontmatter.title}</Link>
+                          <Link to={node.fields.slug}>{displayTitle(node.frontmatter.title)}</Link>
                         </td>
                         <td>{views.toLocaleString('ko-KR')}</td>
                       </tr>

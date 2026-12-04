@@ -37,7 +37,7 @@ const Heading = styled.h2`
 const Grid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 40px 24px;
   padding-bottom: 60px;
 
   @media (max-width: 768px) {
@@ -55,7 +55,7 @@ const RelatedPosts: FunctionComponent<RelatedPostsProps> = function ({
 
   return (
     <Section aria-labelledby="related-posts-heading">
-      <Heading id="related-posts-heading">함께 읽으면 좋은 글</Heading>
+      <Heading id="related-posts-heading">이어서 읽기</Heading>
       <Grid>
         {items.map(({ node: { id, fields: { slug }, frontmatter } }) => (
           <PostItem

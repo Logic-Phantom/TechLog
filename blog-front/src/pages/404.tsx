@@ -14,6 +14,9 @@ const NotFoundPageWrapper = styled.div`
 const NotFoundText = styled.div`
   font-size: 150px;
   font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+  box-shadow: inset 0 -0.4em var(--marker);
 
   @media (max-width: 768px) {
     font-size: 100px;
@@ -46,10 +49,10 @@ const NotFoundPage: FunctionComponent = function () {
       <GlobalStyle />
       <NotFoundText>404</NotFoundText>
       <NotFoundDescription>
-        찾을 수 없는 페이지입니다. <br />
-        다른 콘텐츠를 보러 가보시겠어요?
+        여긴 빈 종이네요. <br />
+        주소가 바뀌었거나 없는 글입니다.
       </NotFoundDescription>
-      <GoToMainButton to="/">메인으로</GoToMainButton>
+      <GoToMainButton to="/">글 목록으로</GoToMainButton>
     </NotFoundPageWrapper>
   )
 }

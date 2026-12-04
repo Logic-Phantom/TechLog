@@ -3,60 +3,34 @@ import styled from '@emotion/styled'
 
 const ScrollToTopButton = styled.button`
   position: fixed;
-  bottom: 30px;
-  right: 30px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: linear-gradient(60deg, rgb(66, 105, 78) 0%, rgb(73, 110, 93) 100%);
-  border: 2px solid white;
+  right: 28px;
+  bottom: 28px;
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--marker);
+  color: var(--ink);
+  font-size: 20px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-  z-index: 1000;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(20px);
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    background: white;
-    border-color: rgb(66, 105, 78);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
+  transform: rotate(-4deg) translateY(12px);
+  transition: opacity 0.2s, transform 0.2s;
 
   &.visible {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
+    transform: rotate(-4deg);
+  }
+
+  &:hover {
+    transform: rotate(0);
   }
 
   @media (max-width: 768px) {
-    bottom: 20px;
-    right: 20px;
-    width: 45px;
-    height: 45px;
-  }
-`
-
-const ArrowIcon = styled.div`
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-bottom: 12px solid white;
-  margin-bottom: 2px;
-  transition: border-bottom-color 0.3s ease;
-
-  ${ScrollToTopButton}:hover & {
-    border-bottom-color: rgb(66, 105, 78);
+    right: 18px;
+    bottom: 18px;
   }
 `
 
@@ -93,7 +67,7 @@ const ScrollToTop: React.FC<ScrollToTopProps> = ({ showBelow = 400 }) => {
       className={show ? 'visible' : ''}
       aria-label="맨 위로 이동"
     >
-      <ArrowIcon />
+      ↑
     </ScrollToTopButton>
   )
 }

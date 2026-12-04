@@ -1,31 +1,42 @@
-//import React, { FunctionComponent } from 'react'
+import React, { FunctionComponent, useEffect, useMemo, useState } from 'react'
 import styled from '@emotion/styled'
-import GlobalStyle from 'components/Common/GlobalStyle'
-import Footer from 'components/Common/Footer'
+import { graphql } from 'gatsby'
+import { IGatsbyImageData } from 'gatsby-plugin-image'
+import queryString from 'query-string'
+import Template from 'components/Common/Template'
+import ScrollToTop from 'components/Common/ScrollToTop'
 import CategoryList, { CategoryListProps } from 'components/Main/CategoryList'
 import Introduction from 'components/Main/Introduction'
-import PostList, { PostType } from 'components/Main/PostList'
-import PopularPosts from 'components/Main/PopularPosts'
-import ScrollToTop from 'components/Common/ScrollToTop'
-import { graphql } from 'gatsby'
+import PostList from 'components/Main/PostList'
+import Sidebar from 'components/Main/Sidebar'
 import { PostListItemType } from 'types/PostItem.types'
-import { IGatsbyImageData } from 'gatsby-plugin-image'
-import queryString, { ParsedQuery } from 'query-string'
-import React, { FunctionComponent, useMemo } from 'react'
-import Template from 'components/Common/Template'
+import { categoryKey } from 'utils/display'
 import { buildViewsBySlug, rankByViews, SiteStatsType, toKst } from 'utils/stats'
-//import { PostListItemType } from 'types/PostItem.types'
 
-const CATEGORY_LIST = {
-  All: 5,
-  Web: 3,
-  Mobile: 2,
+// AI 주제를 앞에 두고, 나머지는 글이 많은 순
+const PINNED = ['ai', 'agent', 'mcp', 'harness', 'llm', 'rag', 'ai tool', 'ai design']
+const pinRank = (name: string) => {
+  const rank = PINNED.indexOf(categoryKey(name))
+  return rank === -1 ? PINNED.length : rank
 }
 
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+const Layout = styled.main`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 40px 64px;
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 120px;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    /* 좁은 화면에서는 검색과 추천을 글 목록보다 먼저 보여준다 */
+    > aside {
+      order: -1;
+    }
+  }
 `
 
 type IndexPageProps = {
@@ -53,8 +64,6 @@ type IndexPageProps = {
   }
 }
 
-// CATEGORY_LIST 상수 제거
-
 const IndexPage: FunctionComponent<IndexPageProps> = function ({
   location: { search },
   data: {
@@ -69,36 +78,53 @@ const IndexPage: FunctionComponent<IndexPageProps> = function ({
     siteStats,
   },
 }) {
-  const parsed: ParsedQuery<string> = queryString.parse(search)
-  const selectedCategory: string =
-    typeof parsed.category !== 'string' || !parsed.category
-      ? 'All'
-      : parsed.category
+  // 미리 만든 HTML에는 주소의 ?category 가 없으므로, 화면이 뜬 뒤에 읽는다
+  const [selectedCategory, setSelectedCategory] = useState('All')
+  const [query, setQuery] = useState('')
 
-  const categoryList = useMemo(
-    () =>
-      edges.reduce(
-        (
-          list: CategoryListProps['categoryList'],
-          {
-            node: {
-              frontmatter: { categories },
-            },
-          }: PostType,
-        ) => {
-          categories.forEach(category => {
-            if (list[category] === undefined) list[category] = 1;
-            else list[category]++;
-          });
+  useEffect(() => {
+    const { category } = queryString.parse(search)
+    setSelectedCategory(typeof category === 'string' && category ? category : 'All')
+  }, [search])
 
-          list['All']++;
+  const categoryList = useMemo(() => {
+    const merged: Record<string, { name: string; count: number }> = {}
+    edges.forEach(({ node: { frontmatter: { categories } } }) =>
+      categories.forEach(name => {
+        const key = categoryKey(name)
+        if (!merged[key]) merged[key] = { name, count: 0 }
+        // 'web' 보다 'Web' 처럼 대문자로 시작하는 표기를 보여준다
+        if (/^[A-Z]/.test(name)) merged[key].name = name
+        merged[key].count++
+      }),
+    )
+    // 글이 한두 편뿐인 옛 분류는 접어 둔다 (검색으로는 찾을 수 있다)
+    return Object.values(merged)
+      .filter(
+        ({ name, count }) =>
+          count >= 3 ||
+          pinRank(name) < PINNED.length ||
+          categoryKey(name) === categoryKey(selectedCategory),
+      )
+      .sort((a, b) => pinRank(a.name) - pinRank(b.name) || b.count - a.count)
+      .reduce<CategoryListProps['categoryList']>(
+        (list, { name, count }) => ({ ...list, [name]: count }),
+        { All: edges.length },
+      )
+  }, [edges, selectedCategory])
 
-          return list;
-        },
-        { All: 0 },
-      ),
-    [],
-  )
+  const posts = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    return edges.filter(({ node: { frontmatter: { title: name, summary, categories } } }) => {
+      if (
+        selectedCategory !== 'All' &&
+        !categories.some(item => categoryKey(item) === categoryKey(selectedCategory))
+      )
+        return false
+      const text = `${name} ${summary} ${categories.join(' ')}`.toLowerCase()
+      return words.every(word => text.includes(word))
+    })
+  }, [edges, selectedCategory, query])
 
   // 인기 글은 실제 조회수 데이터가 있을 때만 (최신 글로 대체하지 않음)
   const viewsBySlug = useMemo(() => buildViewsBySlug(siteStats, edges), [])
@@ -112,30 +138,31 @@ const IndexPage: FunctionComponent<IndexPageProps> = function ({
       image={publicURL}
     >
       <Introduction profileImage={gatsbyImageData} />
-      <PopularPosts
-        items={popularPosts}
-        generatedAt={
-          siteStats && siteStats.generatedAt
-            ? `${toKst(siteStats.generatedAt).slice(0, 10).replace(/-/g, '.')}.`
-            : null
-        }
-      />
-      <CategoryList
-        selectedCategory={selectedCategory}
-        categoryList={categoryList}
-      />
-      <PostList
-        selectedCategory={selectedCategory}
-        posts={edges}
-        viewsBySlug={viewsBySlug}
-      />
+      <Layout>
+        <div>
+          <CategoryList selectedCategory={selectedCategory} categoryList={categoryList} />
+          <PostList
+            posts={posts}
+            resetKey={`${selectedCategory}|${query}`}
+            viewsBySlug={viewsBySlug}
+          />
+        </div>
+        <Sidebar
+          posts={edges}
+          popular={popularPosts}
+          generatedAt={
+            siteStats && siteStats.generatedAt
+              ? toKst(siteStats.generatedAt).slice(0, 10).replace(/-/g, '.')
+              : null
+          }
+          query={query}
+          onQuery={setQuery}
+        />
+      </Layout>
       <ScrollToTop />
     </Template>
   )
 }
-
-
-
 
 export default IndexPage
 
@@ -164,7 +191,7 @@ export const getPostList = graphql`
             categories
             thumbnail {
               childImageSharp {
-                gatsbyImageData(width: 768, height: 400)
+                gatsbyImageData(width: 900)
               }
             }
           }
@@ -173,7 +200,7 @@ export const getPostList = graphql`
     }
     file(name: { eq: "profile-image" }) {
       childImageSharp {
-        gatsbyImageData(width: 120, height: 120)
+        gatsbyImageData(width: 320, height: 320)
       }
       publicURL
     }

@@ -1,122 +1,84 @@
 import React, { FunctionComponent } from 'react'
 import styled from '@emotion/styled'
+import { Link } from 'gatsby'
 import ViewCounter from 'components/Post/ViewCounter'
+import { displayTitle } from 'utils/display'
 
 export type PostHeadInfoProps = {
   title: string
+  summary: string
   date: string
   categories: string[]
   path?: string
   views?: number
 }
 
-const PostHeadInfoWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  /* 넓은 화면에서는 내용 폭 768px 그대로, 그보다 좁으면 좌우 20px 여백을 두고 줄어든다 */
+const Wrapper = styled.div`
   width: 100%;
-  max-width: 808px;
-  padding-left: 20px;
-  padding-right: 20px;
-  height: 100%;
+  max-width: 1000px;
   margin: 0 auto;
-  padding-top: 60px;
-  padding-bottom: 60px;
-  color: #ffffff;
+  padding: 48px 20px 0;
 
   @media (max-width: 768px) {
-    width: 100%;
-    padding: 40px 20px;
+    padding-top: 20px;
   }
 `
 
-const PrevPageIcon = styled.div`
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #000000;
-  font-size: 22px;
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-
-  @media (max-width: 768px) {
-    width: 30px;
-    height: 30px;
-    font-size: 18px;
-  }
-`
-
-const ArrowIcon = styled.span`
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-left: 2px solid #000000;
-  border-bottom: 2px solid #000000;
-  transform: rotate(45deg);
-`
-
-const Title = styled.div`
-  display: -webkit-box;
-  overflow: hidden;
-  overflow-wrap: break-word;
-  margin-top: auto;
-  text-overflow: ellipsis;
-  white-space: normal;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font-size: 45px;
+const Title = styled.h1`
+  max-width: 17em;
+  font-size: clamp(30px, 5vw, 56px);
   font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+`
+
+const Summary = styled.p`
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--soft);
 
   @media (max-width: 768px) {
-    font-size: 30px;
+    font-size: 17px;
   }
 `
 
-const PostData = styled.div`
+const Meta = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  font-size: 18px;
-  font-weight: 700;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 22px;
+  font-size: 15px;
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: flex-start;
-    font-size: 15px;
-    font-weight: 400;
+  a {
+    font-weight: 700;
+    box-shadow: inset 0 -0.5em var(--marker);
   }
 `
 
 const PostHeadInfo: FunctionComponent<PostHeadInfoProps> = function ({
-    title,
-    date,
-    categories,
-    path,
-    views,
-  }) {
-    const goBackPage = () => window.history.back();
-  
-    return (
-      <PostHeadInfoWrapper>
-        <PrevPageIcon onClick={goBackPage}>
-          <ArrowIcon />
-        </PrevPageIcon>
-        <Title>{title}</Title>
-        <PostData>
-          <div>{categories.join(' / ')}</div>
-          <div>
-            {date}
-            {path && <ViewCounter path={path} fallbackViews={views} />}
-          </div>
-        </PostData>
-      </PostHeadInfoWrapper>
-    )
-  }
-  
-  
+  title,
+  summary,
+  date,
+  categories,
+  path,
+  views,
+}) {
+  return (
+    <Wrapper>
+      <Title>{displayTitle(title)}</Title>
+      <Summary>{summary}</Summary>
+      <Meta>
+        {categories.map(name => (
+          <Link to={`/?category=${encodeURIComponent(name)}`} key={name}>
+            {name}
+          </Link>
+        ))}
+        <span>{date.replace(/\.$/, '')}</span>
+        {path && <ViewCounter path={path} fallbackViews={views} />}
+      </Meta>
+    </Wrapper>
+  )
+}
 
 export default PostHeadInfo

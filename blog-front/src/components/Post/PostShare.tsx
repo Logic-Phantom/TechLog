@@ -20,7 +20,7 @@ const ShareWrapper = styled.section`
   padding-right: 20px;
   margin: 80px auto 0;
   padding-top: 30px;
-  border-top: 1px solid rgba(66, 105, 78, 0.2);
+  border-top: 1px solid var(--line);
 
   @media (max-width: 768px) {
     width: 100%;
@@ -30,37 +30,21 @@ const ShareWrapper = styled.section`
 `
 
 const ShareButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: 1px solid rgb(66, 105, 78);
-  border-radius: 20px;
-  background: #ffffff;
-  color: rgb(66, 105, 78);
+  padding: 10px 18px;
+  border: 0;
+  background: var(--wash);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
 
   &:hover {
-    background: rgb(66, 105, 78);
-    color: #ffffff;
-  }
-
-  &:focus-visible {
-    outline: 3px solid rgba(66, 105, 78, 0.4);
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 14px;
+    background: var(--marker);
   }
 `
 
 const Feedback = styled.span`
   font-size: 14px;
-  color: #426950;
+  color: var(--soft);
 `
 
 // 클립보드 API 가 없거나 거부되면 textarea + execCommand 로 한 번 더 시도
@@ -132,11 +116,11 @@ const PostShare: FunctionComponent<PostShareProps> = function ({ title, url, slu
     <ShareWrapper aria-label="게시글 공유">
       {canShare && (
         <ShareButton type="button" onClick={handleShare} aria-label="이 글 공유하기">
-          <span aria-hidden="true">📤</span> 공유하기
+          공유하기
         </ShareButton>
       )}
       <ShareButton type="button" onClick={handleCopy} aria-label="이 글 링크 복사">
-        <span aria-hidden="true">🔗</span> 링크 복사
+        링크 복사
       </ShareButton>
       <Feedback role="status" aria-live="polite">
         {message}

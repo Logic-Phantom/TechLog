@@ -1,15 +1,16 @@
 import React, { FunctionComponent, ReactNode } from 'react'
 import styled from '@emotion/styled'
 import { Link } from 'gatsby'
+import { categoryKey } from 'utils/display'
 
 type CategoryItemProps = {
-  active: boolean;
+  active: boolean
 }
 
 type GatsbyLinkProps = {
-  children: ReactNode;
-  className?: string;
-  to: string;
+  children: ReactNode
+  className?: string
+  to: string
 } & CategoryItemProps
 
 export type CategoryListProps = {
@@ -19,60 +20,65 @@ export type CategoryListProps = {
   }
 }
 
-const CategoryListWrapper = styled.div`
+const List = styled.nav`
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  /* 넓은 화면에서는 내용 폭 1268px 그대로, 그보다 좁으면 좌우 20px 여백을 두고 줄어든다 */
-  width: 100%;
-  max-width: 1308px;
-  padding-left: 20px;
-  padding-right: 20px;
-  margin: 100px auto 0;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin-bottom: 34px;
 
   @media (max-width: 768px) {
-    width: 100%;
-    margin-top: 50px;
-    padding: 0 20px;
+    flex-wrap: nowrap;
+    margin: 0 calc(var(--gutter) * -1) 24px;
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 `
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const CategoryItem = styled(({ active, ...props }: GatsbyLinkProps) => (
+const Item = styled(({ active, ...props }: GatsbyLinkProps) => (
   <Link {...props} />
 ))<CategoryItemProps>`
-  margin-right: 20px;
-  padding: 5px 0;
-  font-size: 18px;
-  font-weight: ${({ active }) => (active ? '800' : '400')};
-  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 17px;
+  font-weight: ${({ active }) => (active ? 800 : 500)};
+  color: ${({ active }) => (active ? 'var(--ink)' : 'var(--soft)')};
+  box-shadow: ${({ active }) => (active ? 'inset 0 -0.5em var(--marker)' : 'none')};
 
-  &:last-of-type {
-    margin-right: 0;
+  &:hover {
+    color: var(--ink);
   }
 
-  @media (max-width: 768px) {
-    font-size: 15px;
+  sup {
+    margin-left: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 `
 
 const CategoryList: FunctionComponent<CategoryListProps> = function ({
-    selectedCategory,
-    categoryList,
-  }) {
-    return (
-      <CategoryListWrapper>
-        {Object.entries(categoryList).map(([name, count]) => (
-          <CategoryItem
-            to={`/?category=${name}`}
-            active={name === selectedCategory}
+  selectedCategory,
+  categoryList,
+}) {
+  return (
+    <List aria-label="주제로 골라 보기">
+      {Object.entries(categoryList).map(([name, count]) => {
+        const active = categoryKey(name) === categoryKey(selectedCategory)
+        return (
+          <Item
+            to={name === 'All' ? '/' : `/?category=${encodeURIComponent(name)}`}
+            active={active}
             key={name}
           >
-            #{name}({count})
-          </CategoryItem>
-        ))}
-      </CategoryListWrapper>
-    )
+            {name === 'All' ? '전부' : name}
+            <sup>{count}</sup>
+          </Item>
+        )
+      })}
+    </List>
+  )
 }
 
 export default CategoryList

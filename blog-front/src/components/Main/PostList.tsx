@@ -1,131 +1,105 @@
-//import React, { FunctionComponent } from 'react'
+import React, { CSSProperties, FunctionComponent } from 'react'
 import styled from '@emotion/styled'
-import PostItem from 'components/Main/PostItem'
+import PostItem, { PostVariant } from 'components/Main/PostItem'
 import { PostListItemType } from 'types/PostItem.types'
-//import React, { FunctionComponent, useMemo } from 'react'
-import React, { FunctionComponent } from 'react'
-import useInfiniteScroll, {
-  useInfiniteScrollType,
-} from 'hooks/useInfiniteScroll'
-
-
-const POST_ITEM_DATA = {
-  title: 'React 시작하기',
-  date: '2024.08.12.',
-  categories: ['Web', 'Frontend', 'Testing'],
-  summary:
-    'React를 사용하여 블로그 만들기 시작',
-  thumbnail:
-    'https://github.com/logic-phantom/TechLog/blob/main/blog-front/contents/react.png?raw=true',
-  link: 'https://www.google.co.kr',
-}
+import useInfiniteScroll, { useInfiniteScrollType } from 'hooks/useInfiniteScroll'
 
 type PostListProps = {
-  selectedCategory: string
-  posts: PostListItemType[]
+  posts: PostListItemType[] // 이미 카테고리·검색으로 걸러진 목록
+  resetKey: string // 바뀌면 첫 묶음부터 다시 보여준다
   viewsBySlug?: Record<string, number>
 }
 
-export type PostType = {
-  node: {
-    id: string
-    frontmatter: {
-      title: string
-      summary: string
-      date: string
-      categories: string[]
-      thumbnail: {
-        publicURL: string
-      }
-    }
-  }
-}
+// 10편이 한 묶음(무한 스크롤 한 번 분량). 6칸 격자를 매 줄 다르게 나눈다
+const PATTERN: { span: number; variant: PostVariant; drop?: number }[] = [
+  { span: 6, variant: 'lead' },
+  { span: 3, variant: 'card' },
+  { span: 3, variant: 'card', drop: 64 },
+  { span: 2, variant: 'note' },
+  { span: 4, variant: 'wide' },
+  { span: 2, variant: 'card', drop: 30 },
+  { span: 2, variant: 'card' },
+  { span: 2, variant: 'note', drop: 48 },
+  { span: 4, variant: 'wide' },
+  { span: 2, variant: 'card', drop: 72 },
+]
 
+// 색종이 색은 돌아가며 쓴다 [바탕, 글자, 기울기]
+const NOTES = [
+  ['var(--marker)', 'var(--ink)', '-1deg'],
+  ['var(--ink)', '#ffffff', '0.8deg'],
+  ['var(--sky)', 'var(--ink)', '0.6deg'],
+  ['var(--blue)', '#ffffff', '-0.8deg'],
+]
 
-// const PostListWrapper = styled.div`
-//   display: grid;
-//   grid-template-columns: 1fr 1fr;
-//   grid-gap: 20px;
-//   width: 768px;
-//   margin: 0 auto;
-//   padding: 50px 0 100px;
-
-//   @media (max-width: 768px) {
-//     grid-template-columns: 1fr;
-//     width: 100%;
-//     padding: 50px 20px;
-//   }
-// `
-
-const PostListWrapper = styled.div`
+const Grid = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  grid-gap: 20px;
-  /* 넓은 화면에서는 내용 폭 1268px 그대로, 그보다 좁으면 좌우 20px 여백을 두고 줄어든다 */
-  width: 100%;
-  max-width: 1308px;
-  padding-left: 20px;
-  padding-right: 20px;
-  margin: 0 auto;
-  padding-top: 50px;
-  padding-bottom: 100px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 60px 28px;
 
-  /* 노트북·태블릿 가로 폭에서는 카드가 너무 좁아지지 않게 열 수를 줄인다 */
-  @media (max-width: 1100px) {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    width: 100%;
-    padding: 50px 20px;
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 42px;
   }
 `
 
-//실질적인 아이템 목록 
-// const PostList: FunctionComponent = function () {
-//   return (
-//     <PostListWrapper>
-//       <PostItem {...POST_ITEM_DATA} />
-//     </PostListWrapper>
-//   )
-// }
+const Cell = styled.div`
+  grid-column: span var(--span);
+  margin-top: var(--drop);
+
+  @media (max-width: 900px) {
+    grid-column: span var(--span-narrow);
+    margin-top: 0;
+  }
+
+  @media (max-width: 640px) {
+    grid-column: auto;
+  }
+`
+
+const Empty = styled.p`
+  padding: 40px 0 120px;
+  font-size: 20px;
+  line-height: 1.6;
+`
 
 const PostList: FunctionComponent<PostListProps> = function ({
-  selectedCategory,
   posts,
+  resetKey,
   viewsBySlug = {},
 }) {
-  const { containerRef, postList }: useInfiniteScrollType = useInfiniteScroll(
-    selectedCategory,
-    posts,
-  )
+  const { sentinelRef, postList }: useInfiniteScrollType = useInfiniteScroll(posts, resetKey)
+
+  if (posts.length === 0)
+    return <Empty>아직 그 이야기는 없네요. 다른 말로 찾아보거나 주제를 바꿔 보세요.</Empty>
 
   return (
-    <PostListWrapper ref={containerRef}>
-      {postList.map(
-        ({
-          node: {
-            id,
-            fields: { slug },
-            frontmatter,
-          },
-        }: PostListItemType) => (
-          <PostItem
-            {...frontmatter}
-            link={slug}
-            views={viewsBySlug[slug]}
-            key={id}
-          />
-        ),
-      )}
-    </PostListWrapper>
+    <>
+      <Grid>
+        {postList.map(({ node: { id, fields: { slug }, frontmatter } }, index) => {
+          const place = index % PATTERN.length
+          const { span, variant, drop = 0 } = PATTERN[place]
+          const noteIndex = Math.floor(index / PATTERN.length) * 2 + (place > 5 ? 1 : 0)
+          const [note, noteInk, tilt] = NOTES[noteIndex % NOTES.length]
+          const vars = {
+            '--span': span,
+            '--span-narrow': span === 6 ? 6 : 3,
+            '--drop': `${drop}px`,
+            '--note': note,
+            '--note-ink': noteInk,
+            '--tilt': tilt,
+          } as CSSProperties
+          return (
+            <Cell key={id} style={vars}>
+              <PostItem {...frontmatter} variant={variant} link={slug} views={viewsBySlug[slug]} />
+            </Cell>
+          )
+        })}
+      </Grid>
+      <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />
+    </>
   )
 }
-
 
 export default PostList

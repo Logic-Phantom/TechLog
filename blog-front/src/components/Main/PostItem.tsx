@@ -3,103 +3,169 @@ import styled from '@emotion/styled'
 import { Link } from 'gatsby'
 import { PostFrontmatterType } from 'types/PostItem.types'
 import { GatsbyImage } from 'gatsby-plugin-image'
-//import { PostFrontmatterType } from 'types/PostItem.types'
+import { displayTitle } from 'utils/display'
+
+// lead: 맨 위 큰 글 / wide·card: 그림 있는 글 / note: 그림 없이 색종이처럼
+export type PostVariant = 'lead' | 'wide' | 'card' | 'note'
 
 type PostItemProps = PostFrontmatterType & {
   link: string
+  variant?: PostVariant
   views?: number // 배포 시점 통계 API 집계값. 없으면 표시하지 않음
   onClick?: () => void
 }
 
-// type PostItemProps = {
-//   title: string
-//   date: string
-//   categories: string[]
-//   summary: string
-//   thumbnail: {
-//     publicURL: string
-//   }
-//   link: string
-// }
+const Title = styled.h3`
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
 
-const PostItemWrapper = styled(Link)`
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
-  transition: 0.3s box-shadow;
-  cursor: pointer;
-
-  &:hover {
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  span {
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 88% / 0 0.5em;
+    transition: background-size 0.25s;
   }
 `
 
-const ThumbnailImage = styled(GatsbyImage)`
-  width: 100%;
-  height: 200px;
-  border-radius: 10px 10px 0 0;
+const Summary = styled.p`
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--soft);
 `
 
-const PostItemContent = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 15px;
-`
-
-const Title = styled.div`
-  display: -webkit-box;
-  overflow: hidden;
-  margin-bottom: 3px;
-  text-overflow: ellipsis;
-  white-space: normal;
-  overflow-wrap: break-word;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font-size: 20px;
-  font-weight: 700;
-`
-
-const Date = styled.div`
-  font-size: 14px;
-  font-weight: 400;
-  opacity: 0.7;
-`
-
-const Views = styled.span`
-  margin-left: 8px;
+const Meta = styled.small`
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--soft);
   font-variant-numeric: tabular-nums;
 `
 
-const Category = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 10px;
-  margin: 10px -5px;
-`
-
-const CategoryItem = styled.div`
-  margin: 2.5px 5px;
-  padding: 3px 5px;
-  border-radius: 3px;
-  background: black;
-  font-size: 14px;
-  font-weight: 700;
-  color: white;
-`
-
-const Summary = styled.div`
-  display: -webkit-box;
+const Picture = styled.div`
   overflow: hidden;
-  margin-top: auto;
-  text-overflow: ellipsis;
-  white-space: normal;
-  overflow-wrap: break-word;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font-size: 16px;
-  opacity: 0.8;
+  aspect-ratio: 3 / 2;
+  background: var(--wash);
+
+  .gatsby-image-wrapper {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.35s;
+  }
+`
+
+const Text = styled.div`
+  padding-top: 15px;
+`
+
+const Wrapper = styled(Link)`
+  display: block;
+
+  &:hover h3 span {
+    background-size: 100% 0.5em;
+  }
+
+  &:hover .gatsby-image-wrapper {
+    transform: scale(1.025);
+  }
+
+  &[data-variant='wide'] h3 {
+    font-size: 25px;
+  }
+
+  &[data-variant='wide'] ${Picture} {
+    aspect-ratio: 16 / 9;
+  }
+
+  &[data-variant='lead'] {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+
+    ${Picture} {
+      grid-row: 1;
+      grid-column: 1 / 10;
+    }
+
+    ${Text} {
+      position: relative;
+      grid-row: 1;
+      grid-column: 7 / 13;
+      padding: 26px 0 0 28px;
+      margin-bottom: -22px;
+      background: var(--paper);
+    }
+
+    h3 {
+      font-size: clamp(25px, 2.7vw, 37px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.04em;
+    }
+  }
+
+  &[data-variant='note'] {
+    min-height: 250px;
+    padding: 22px 22px 20px;
+    background: var(--note, var(--marker));
+    color: var(--note-ink, var(--ink));
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.2s;
+
+    &,
+    ${Text} {
+      display: flex;
+      flex-direction: column;
+    }
+
+    ${Text} {
+      flex: 1;
+      padding: 0;
+    }
+
+    h3 {
+      font-size: 23px;
+      line-height: 1.32;
+    }
+
+    p,
+    small {
+      color: inherit;
+    }
+
+    small {
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    &:hover {
+      transform: rotate(0);
+    }
+
+    &:hover h3 span {
+      background-size: 0 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    &[data-variant='lead'] {
+      display: block;
+
+      ${Text} {
+        padding: 18px 0 0;
+        margin: 0;
+      }
+    }
+
+    &[data-variant='wide'] h3 {
+      font-size: 21px;
+    }
+
+    &[data-variant='note'] {
+      min-height: 0;
+    }
+  }
 `
 
 const PostItem: FunctionComponent<PostItemProps> = function ({
@@ -109,40 +175,33 @@ const PostItem: FunctionComponent<PostItemProps> = function ({
   summary,
   thumbnail,
   link,
+  variant = 'card',
   views,
   onClick,
 }) {
   // 썸네일 이미지 데이터 추출 (null-safe)
-  const gatsbyImageData = thumbnail && thumbnail.childImageSharp ? thumbnail.childImageSharp.gatsbyImageData : undefined;
+  const image = thumbnail?.childImageSharp?.gatsbyImageData
+  const shown: PostVariant = image ? variant : 'note'
 
   return (
-    <PostItemWrapper to={link} onClick={onClick}>
-      {gatsbyImageData && <ThumbnailImage image={gatsbyImageData} alt={title} />}
-
-      <PostItemContent>
-        <Title>{title}</Title>
-        <Date>
-          {date}
-          {typeof views === 'number' && (
-            <Views
-              aria-label={`조회수 ${views.toLocaleString('ko-KR')}회`}
-              title="마지막 배포 시점 집계"
-            >
-              · 👁 {views.toLocaleString('ko-KR')}
-            </Views>
-          )}
-        </Date>
-        <Category>
-          {categories.map(item => (
-            <CategoryItem key={item}>{item}</CategoryItem>
-          ))}
-        </Category>
+    <Wrapper to={link} onClick={onClick} data-variant={shown}>
+      {image && shown !== 'note' && (
+        <Picture>
+          <GatsbyImage image={image} alt="" loading={shown === 'lead' ? 'eager' : 'lazy'} />
+        </Picture>
+      )}
+      <Text>
+        <Title>
+          <span>{displayTitle(title)}</span>
+        </Title>
         <Summary>{summary}</Summary>
-      </PostItemContent>
-    </PostItemWrapper>
+        <Meta>
+          {categories.join(', ')} · {date.replace(/\.$/, '')}
+          {typeof views === 'number' && ` · ${views.toLocaleString('ko-KR')}번 읽음`}
+        </Meta>
+      </Text>
+    </Wrapper>
   )
 }
 
-
 export default PostItem
-

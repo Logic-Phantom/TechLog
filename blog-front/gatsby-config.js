@@ -2,7 +2,7 @@ module.exports = {
   pathPrefix: `/`,  // GitHub Pages를 위한 path prefix 설정
   siteMetadata: {
     title: `Forest_LIM`,
-    description: `경험을 기록해두는 공간`,
+    description: `에이전트, MCP, 하네스까지. AI 기술을 하루 한 편 쉬운 말로 풀어 두는 블로그`,
     author: `LIM`,
     siteUrl: 'https://logic-phantom.github.io', // 배포 후 변경 예정
   },
@@ -101,10 +101,10 @@ module.exports = {
       options: {
         name: `Forest_LIM Tech Blog`,
         short_name: `Forest_LIM`,
-        description: `경험을 기록해두는 공간`,
+        description: `에이전트, MCP, 하네스까지. AI 기술을 하루 한 편 쉬운 말로 풀어 두는 블로그`,
         start_url: `/`,
         background_color: `#ffffff`,
-        theme_color: `#426950`,
+        theme_color: `#17181a`,
         display: `standalone`,
         icon: `contents/forestLim.png`,
         icons: [
