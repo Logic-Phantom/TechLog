@@ -311,10 +311,10 @@ comments: true
 | 보안 | 웹 보안 정책, 웹 취약점 대응, 패스키·WebAuthn, FedCM API와 개인정보 보호 기반 통합 인증, HTML Sanitizer API와 브라우저 네이티브 XSS 방어, Cookie Store API와 비동기 쿠키 관리, Storage Access API와 크로스사이트 스토리지 접근 제어, Web Identity API와 디지털 신원 증명 |
 | 데이터·협업 | 로컬 퍼스트 & CRDT |
 | 데이터·브라우저 | Origin Private File System, SQLite in the Browser (WASM), Broadcast Channel API와 Multi-Tab Communication, Web Locks API와 다중 탭 동시성 제어 |
+| 하네스 | 하네스 개념과 LLM 제어 레이어 아키텍처 |
 
 **아직 비어 있는 후보** (위에서부터 하나씩 사용)
 
-- [하네스] 하네스란 무엇인가: AI 모델을 감싸는 바깥 틀
 - [에이전트] AI 에이전트와 챗봇의 차이
 - [MCP] MCP 서버 직접 만들어 보기
 - [AI 기초] 토큰과 컨텍스트 윈도우: AI가 앞말을 잊는 이유
