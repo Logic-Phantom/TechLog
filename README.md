@@ -307,7 +307,7 @@ comments: true
 | 성능 | Web Vitals, 모바일 비디오 최적화, ISR·엣지 캐싱, 캐시 vs 세션, Service Worker 캐싱 전략 심화, 프론트엔드 관측성(RUM & OpenTelemetry), Speculation Rules API와 브라우저 사전 렌더링, Prioritized Task Scheduling API와 메인 스레드 스케줄링 |
 | 서버 | Spring / Spring Boot, JVM, VO·DTO, 모놀리스, 백엔드 API 비교, Supabase, Web vs WAS |
 | 인프라 | Jamstack, Vercel, 배포 아키텍처, 클라우드, PWA, WebView vs PWA, Feature Flag & 점진 배포 |
-| AI 기초 | LLM 개요, Web LLM, 브라우저 Transformer, MCP, 에이전틱 웹, AI 코딩 도구, AI 거버넌스, 바이브 코딩, YOLOv5, agno |
+| AI 기초 | LLM 개요, Web LLM, 브라우저 Transformer, MCP, 에이전틱 웹, AI 코딩 도구, AI 거버넌스, 바이브 코딩, YOLOv5, agno, 토큰과 컨텍스트 윈도우 원리 |
 | 보안 | 웹 보안 정책, 웹 취약점 대응, 패스키·WebAuthn, FedCM API와 개인정보 보호 기반 통합 인증, HTML Sanitizer API와 브라우저 네이티브 XSS 방어, Cookie Store API와 비동기 쿠키 관리, Storage Access API와 크로스사이트 스토리지 접근 제어, Web Identity API와 디지털 신원 증명 |
 | 데이터·협업 | 로컬 퍼스트 & CRDT |
 | 데이터·브라우저 | Origin Private File System, SQLite in the Browser (WASM), Broadcast Channel API와 Multi-Tab Communication, Web Locks API와 다중 탭 동시성 제어 |
@@ -317,7 +317,6 @@ comments: true
 
 **아직 비어 있는 후보** (위에서부터 하나씩 사용)
 
-- [AI 기초] 토큰과 컨텍스트 윈도우: AI가 앞말을 잊는 이유
 - [하네스] 에이전트를 컨테이너에 가두는 이유: 샌드박스 설계
 - [AI 디자인] AI가 만든 화면이 다 비슷해 보이는 이유
 - [AI 개발] 컨텍스트 엔지니어링: 프롬프트보다 중요한 것
