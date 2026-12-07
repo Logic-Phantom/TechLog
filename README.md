@@ -311,13 +311,12 @@ comments: true
 | 보안 | 웹 보안 정책, 웹 취약점 대응, 패스키·WebAuthn, FedCM API와 개인정보 보호 기반 통합 인증, HTML Sanitizer API와 브라우저 네이티브 XSS 방어, Cookie Store API와 비동기 쿠키 관리, Storage Access API와 크로스사이트 스토리지 접근 제어, Web Identity API와 디지털 신원 증명 |
 | 데이터·협업 | 로컬 퍼스트 & CRDT |
 | 데이터·브라우저 | Origin Private File System, SQLite in the Browser (WASM), Broadcast Channel API와 Multi-Tab Communication, Web Locks API와 다중 탭 동시성 제어 |
-| 하네스 | 하네스 개념과 LLM 제어 레이어 아키텍처 |
+| 하네스 | 하네스 개념과 LLM 제어 레이어 아키텍처, 에이전트를 컨테이너에 가두는 이유: 샌드박스 설계 |
 | 에이전트 | AI 에이전트와 챗봇의 차이 |
 | MCP | MCP 서버 직접 만들어 보기 |
 
 **아직 비어 있는 후보** (위에서부터 하나씩 사용)
 
-- [하네스] 에이전트를 컨테이너에 가두는 이유: 샌드박스 설계
 - [AI 디자인] AI가 만든 화면이 다 비슷해 보이는 이유
 - [AI 개발] 컨텍스트 엔지니어링: 프롬프트보다 중요한 것
 - [에이전트] 서브에이전트와 오케스트레이션: 일을 나눠 맡기기
