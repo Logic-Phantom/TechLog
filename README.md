@@ -312,14 +312,13 @@ comments: true
 | 데이터·협업 | 로컬 퍼스트 & CRDT |
 | 데이터·브라우저 | Origin Private File System, SQLite in the Browser (WASM), Broadcast Channel API와 Multi-Tab Communication, Web Locks API와 다중 탭 동시성 제어 |
 | 하네스 | 하네스 개념과 LLM 제어 레이어 아키텍처, 에이전트를 컨테이너에 가두는 이유: 샌드박스 설계 |
-| 에이전트 | AI 에이전트와 챗봇의 차이 |
+| 에이전트 | AI 에이전트와 챗봇의 차이, 서브에이전트와 오케스트레이션: 일을 나눠 맡기기 |
 | MCP | MCP 서버 직접 만들어 보기 |
 | AI 디자인 | AI가 만든 화면이 다 비슷해 보이는 이유 |
 | AI 개발 | 컨텍스트 엔지니어링: 프롬프트보다 중요한 것 |
 
 **아직 비어 있는 후보** (위에서부터 하나씩 사용)
 
-- [에이전트] 서브에이전트와 오케스트레이션: 일을 나눠 맡기기
 - [AI × 웹] 브라우저 안에서 작은 언어 모델 돌리기: WebGPU 추론
 - [RAG] RAG의 기본: AI에게 내 문서를 읽히는 방법
 - [MCP] MCP의 도구·리소스·프롬프트 구분하기
