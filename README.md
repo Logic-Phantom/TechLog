@@ -83,7 +83,7 @@ TechLog/
 └── .github/
     ├── workflows/
     │   ├── deploy.yml     # main 푸시 시 Gatsby 빌드 → Logic-Phantom.github.io 배포
-    │   └── daily-post.yml # 매일 12:00(KST) 자동 게시글 작성 → 푸시 → 배포 호출
+    │   └── daily-post.yml # 매일 00:17(KST) 자동 게시글 작성 → 푸시 → 배포 호출
     └── triggers/
         └── daily-post     # 이 파일을 수정해 푸시하면 자동 발행을 즉시 실행
 ```
@@ -106,10 +106,10 @@ TechLog/
 
 ### 자동화
 - GitHub Actions를 통한 자동 배포 (`deploy.yml`, `main` 푸시 또는 수동 호출)
-- **매일 한국시간 12:00 자동 게시글 발행** (`daily-post.yml`)
+- **매일 한국시간 00:17 자동 게시글 발행** (`daily-post.yml`)
 
 ```text
-cron 03:17 / 07:17 / 11:17 UTC (= 12:17 / 16:17 / 20:17 KST, GitHub 사정으로 수 시간 지연 가능)
+cron 15:17 / 03:17 / 07:17 / 11:17 UTC (= 00:17 / 12:17 / 16:17 / 20:17 KST, 00:17이 주 실행이고 나머지는 재시도, GitHub 사정으로 수 시간 지연 가능)
  → 오늘 날짜 글이 이미 있으면 건너뜀 (그래서 뒤 두 번은 앞 실행이 실패한 날만 동작하는 재시도)
  → scripts/auto_post.py
      ① 아래 "작성 가이드" + 기존 글 목록을 Gemini에 1회 전송 → 본문 + 이미지 명세(JSON) 수신
