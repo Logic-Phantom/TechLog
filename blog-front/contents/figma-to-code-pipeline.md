@@ -14,7 +14,7 @@ comments: true
 - **목표**: Figma에서 바로 JSON/XML로 디자인 데이터를 추출한 뒤, CI/CD 파이프라인을 통해 자동 배포까지 연결하는 **엔드 투 엔드 자동화 시스템**  
 - **사용 기술**:
   - Figma API + Node.js 스크립트
-  - 구조화된 JSON → `.clx` / `.xml` 변환기 (CLEOPATRA 플랫폼용)
+  - 구조화된 JSON → XML 변환기
   - GitHub Actions 기반 CI/CD
   - 코드 정렬/포맷터 (Prettier / custom script)
 
@@ -39,17 +39,17 @@ comments: true
 
 ---
 
-## 3️⃣ JSON → XML(`.clx`) 변환기 구성
-- **JSON → `.clx/.xml`**로 변환 담당 모듈 구현  
+## 3️⃣ JSON → XML 변환기 구성
+- **JSON → XML** 변환 담당 모듈 구현  
 - **난관**:
-  - 속성 누락 및 순서 불일치 → CLEOPATRA 파싱 실패  
+  - 속성 누락 및 순서 불일치 → XML 파싱 실패  
   - **결실**: 변환 후 자동 검사(Validator) 도입 + CI 워크플로에 통합 → 불일치 시 PR 실패 처리
 
 ```js
 // 예시: 자동 검사 스니펫
-const xmlStr = generateCLX(altNodes);
+const xmlStr = generateXML(altNodes);
 if (!validateXML(xmlStr)) {
-  throw new Error('⛔ CLX validation failed — 자동 배포 중단');
+  throw new Error('⛔ XML validation failed — 자동 배포 중단');
 }
 ```
 
@@ -73,7 +73,7 @@ jobs:
       - name: XML 검사
         run: npm run validate-xml
       - name: 배포
-        run: npm run deploy-to-cleopatra
+        run: npm run deploy
 ```
 
 - **Auto-rollback**: 변환 실패 시 워크플로 중단 + Slack/Email Notification
@@ -103,7 +103,7 @@ jobs:
 | 코드 스니펫 | 주요 파이프라인, CLI 스크립트, XML 변환 코드 |
 | CI 설정 | GitHub Actions 워크플로 전체 YAML |
 | 스크린샷 | Figma 발췌 예시, CI 실행 로그 캡처 |
-| 결과물 | 생성된 `.clx` 파일 비교(전/후 diff) |
+| 결과물 | 생성된 XML 파일 비교(전/후 diff) |
 
 ---
 
